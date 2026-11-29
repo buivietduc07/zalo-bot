@@ -219,11 +219,11 @@ if (typeof state.autoReply === "boolean") {
   const count = Number(rest[0]);
   const content = rest.slice(1).join(" ").trim();
 
-  if (!Number.isInteger(count) || count < 1 || count > 3 || !content) {
+  if (!Number.isInteger(count) || count < 1 || count > 100 || !content) {
     await reply(
       threadId,
       type,
-      "Sử dụng: !spam <1-3> <nội dung>"
+      "Sử dụng: !spam <1-100> <nội dung>"
     );
     return true;
   }
@@ -231,7 +231,7 @@ if (typeof state.autoReply === "boolean") {
   for (let i = 0; i < count; i++) {
     await api.sendMessage(content, threadId, type);
 
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    await new Promise(resolve => setTimeout(resolve, 1000));
   }
 
   return true;
