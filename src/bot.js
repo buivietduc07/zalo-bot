@@ -76,7 +76,7 @@ if (typeof state.autoReply === "boolean") {
   }
 
   const lastReplyAt = new Map(); // threadId -> ms
-
+  const spamTasks = new Map();
   async function handleTikTok(threadId, type, url, message) {
     await reply(threadId, type, "Đang tải video, đợi xíu... ⏳", { quote: message.data }).catch(() => {});
     try {
@@ -118,6 +118,7 @@ if (typeof state.autoReply === "boolean") {
           `${prefix}emoji on|off`,
           `${prefix}spam <số lần> <nội dung>`,
           `${prefix}auto on|off - Bật/tắt reply`,
+          `${prefix}stopspam - Dừng gửi`,
           admin ? `${prefix}reload  - nạp lại config.json` : "",
         ].filter(Boolean);
         await reply(threadId, type, `Lệnh đang dùng:\n${lines.join("\n")}`, { quote: message.data });
@@ -210,28 +211,64 @@ if (typeof state.autoReply === "boolean") {
 
   return true;
 }
-        case "spam": {
-  if (!admin) {
-    await reply(threadId, type, "Chỉ admin dùng được lệnh này.");
-    return true;
-  }
+case "spam":
+case "spamitalic": {
+  if (!admin) return true;
 
   const count = Number(rest[0]);
   const content = rest.slice(1).join(" ").trim();
 
-  if (!Number.isInteger(count) || count < 1 || count > 100 || !content) {
-    await reply(
-      threadId,
-      type,
-      "Sử dụng: !spam <1-100> <nội dung>"
-    );
+  if (!Number.isInteger(count) || count < 1 || count > 1000 || !content) {
+    await reply(threadId, type, "Sử dụng: !spam <1-3> <nội dung>");
     return true;
   }
 
-  for (let i = 0; i < count; i++) {
-    await api.sendMessage(content, threadId, type);
+  if (spamTasks.has(threadId)) {
+    await reply(threadId, type, "Đang gửi. Dùng !stopspam để dừng.");
+    return true;
+  }
 
-    await new Promise(resolve => setTimeout(resolve, 1000));
+  const task = { stopped: false };
+  spamTasks.set(threadId, task);
+
+  const payload = cmd === "spamitalic"
+    ? {
+        msg: content,
+        styles: [{
+          start: 0,
+          len: content.length,
+          st: TextStyle.Italic
+        }]
+      }
+    : content;
+
+  try {
+    for (let i = 0; i < count; i++) {
+      if (task.stopped) break;
+
+      await api.sendMessage(payload, threadId, type);
+
+      if (i < count - 1) {
+        await new Promise(r => setTimeout(r, 500));
+      }
+    }
+  } finally {
+    spamTasks.delete(threadId);
+  }
+
+  return true;
+}
+
+case "stopspam": {
+  if (!admin) return true;
+
+  const task = spamTasks.get(threadId);
+
+  if (task) {
+    task.stopped = true;
+    await reply(threadId, type, "Đã dừng gửi.");
+  } else {
+    await reply(threadId, type, "Không có tiến trình đang gửi.");
   }
 
   return true;
