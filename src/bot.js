@@ -1,7 +1,7 @@
 // Bot Zalo: tu dong tra loi + tai video TikTok + lenh quan tri
 import fs from "node:fs";
 import path from "node:path";
-import { ThreadType } from "zca-js";
+import { ThreadType, TextStyle } from "zca-js";
 import { createClient } from "./client.js";
 import { loadConfig, reloadConfig, STATE_FILE, DATA_DIR } from "./config.js";
 import { buildStyled, colorList, sizeList } from "./style.js";
