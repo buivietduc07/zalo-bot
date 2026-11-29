@@ -179,6 +179,31 @@ async function main() {
         await reply(threadId, type, `Emoji: ${state.emoji ? "BẬT" : "TẮT"}`, { quote: message.data });
         return true;
       }
+        case "auto": {
+  if (!admin) {
+    await reply(threadId, type, "Chỉ admin dùng được lệnh này.");
+    return true;
+  }
+
+  const v = arg.toLowerCase();
+
+  if (v !== "on" && v !== "off") {
+    await reply(threadId, type, "Sử dụng: !auto on hoặc !auto off");
+    return true;
+  }
+
+  cfg.reply.enabled = v === "on";
+  state.autoReply = cfg.reply.enabled;
+  saveState(state);
+
+  await reply(
+    threadId,
+    type,
+    `Tự động trả lời: ${cfg.reply.enabled ? "BẬT" : "TẮT"}`
+  );
+
+  return true;
+}
       case "reload": {
         if (!admin) {
           await reply(threadId, type, "Chỉ admin dùng được lệnh này.", { quote: message.data });
