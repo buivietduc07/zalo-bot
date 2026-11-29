@@ -1,0 +1,21 @@
+{
+  "name": "zalo-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zalo bot: tu dong tra loi, tai video TikTok, gui hang loat, dinh dang tin nhan (chu nho / mau / emoji)",
+  "main": "src/bot.js",
+  "scripts": {
+    "login": "node src/login.js",
+    "start": "node src/bot.js",
+    "mass": "node src/mass.js",
+    "friends": "node src/tools.js friends",
+    "groups": "node src/tools.js groups"
+  },
+  "dependencies": {
+    "zca-js": "^2.4.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

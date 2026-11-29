@@ -1,0 +1,315 @@
+// Bot Zalo: tu dong tra loi + tai video TikTok + lenh quan tri
+import fs from "node:fs";
+import path from "node:path";
+import { ThreadType } from "zca-js";
+import { createClient } from "./client.js";
+import { loadConfig, reloadConfig, STATE_FILE, DATA_DIR } from "./config.js";
+import { buildStyled, colorList, sizeList } from "./style.js";
+import { matchRule, pickReply } from "./rules.js";
+import { downloadTikTok, findTikTokLinks, cleanOldFiles } from "./tiktok.js";
+import { ensureDir, log, warn, errStr, nowStr } from "./util.js";
+
+// ---------- state nho (style dang dung) ----------
+function loadState() {
+  try {
+    return JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
+  } catch {
+    return {};
+  }
+}
+function saveState(s) {
+  ensureDir(DATA_DIR);
+  fs.writeFileSync(STATE_FILE, JSON.stringify(s, null, 2), "utf8");
+}
+
+// ---------- tien ich ----------
+function isAdmin(cfg, ownId, senderId) {
+  if (!senderId) return false;
+  if (senderId === ownId) return true;
+  return (cfg.reply.adminIds || []).map(String).includes(String(senderId));
+}
+
+function logLine(cfg, line) {
+  const dir = cfg.log.dir;
+  ensureDir(dir);
+  const file = path.join(dir, `bot-${new Date().toISOString().slice(0, 10)}.log`);
+  fs.appendFileSync(file, `[${nowStr()}] ${line}\n`, "utf8");
+}
+
+async function main() {
+  const cfg = loadConfig();
+  const state = loadState();
+
+  const api = await createClient(cfg);
+
+  let ownId = "";
+  let ownName = "";
+  try {
+    const info = await api.fetchAccountInfo();
+    ownId = String(info.profile.userId);
+    ownName = info.profile.displayName || info.profile.zaloName || "";
+    log(`Dang nhap thanh cong: ${ownName} (uid ${ownId})`);
+  } catch (e) {
+    warn(`Khong lay duoc thong tin tai khoan: ${errStr(e)}`);
+  }
+
+  // style hien tai = config + state ghi de
+  function currentStyle() {
+    const c = cfg.style || {};
+    return {
+      size: state.size || c.size || "small",
+      color: state.color || c.color || "green",
+      emoji: state.emoji ?? c.emoji ?? true,
+      emojiCount: c.emojiCount ?? 1,
+    };
+  }
+
+  async function reply(threadId, type, text, { quote = null } = {}) {
+    const st = currentStyle();
+    const payload = buildStyled(text, st);
+    if (quote && cfg.reply.quote) payload.quote = quote;
+    return api.sendMessage(payload, threadId, type);
+  }
+
+  const lastReplyAt = new Map(); // threadId -> ms
+
+  async function handleTikTok(threadId, type, url, message) {
+    await reply(threadId, type, "Đang tải video, đợi xíu... ⏳", { quote: message.data }).catch(() => {});
+    try {
+      const r = await downloadTikTok(url, {
+        dir: cfg.tiktok.dir,
+        maxDurationSec: cfg.tiktok.maxDurationSec,
+        maxFileMb: cfg.tiktok.maxFileMb,
+        cookieFile: cfg.tiktok.cookieFile,
+      });
+      log(`Tai xong: ${r.file} (${r.sizeMb.toFixed(1)} MB)`);
+      await api.sendMessage({ msg: "", attachments: r.file }, threadId, type);
+      cleanOldFiles(cfg.tiktok.dir, 50);
+      logLine(cfg, `tiktok ok thread=${threadId} size=${r.sizeMb.toFixed(1)}MB url=${url}`);
+    } catch (e) {
+      warn(`Loi tai TikTok: ${errStr(e)}`);
+      await reply(threadId, type, `Không tải được video: ${errStr(e)}`, { quote: message.data }).catch(() => {});
+      logLine(cfg, `tiktok fail thread=${threadId} url=${url} err=${errStr(e)}`);
+    }
+  }
+
+  async function handleCommand(threadId, type, text, message, senderId) {
+    const prefix = cfg.commands.prefix || "!";
+    if (!text.startsWith(prefix)) return false;
+
+    const body = text.slice(prefix.length).trim();
+    const [cmdRaw, ...rest] = body.split(/\s+/);
+    const cmd = (cmdRaw || "").toLowerCase();
+    const arg = rest.join(" ").trim();
+    const admin = isAdmin(cfg, ownId, senderId);
+
+    switch (cmd) {
+      case "help":
+      case "menu": {
+        const lines = [
+          `${prefix}id  - lấy ID hội thoại này`,
+          `${prefix}tik <link>  - tải video TikTok`,
+          `${prefix}style small|big|normal`,
+          `${prefix}color ${colorList().join("|")}`,
+          `${prefix}emoji on|off`,
+          admin ? `${prefix}reload  - nạp lại config.json` : "",
+        ].filter(Boolean);
+        await reply(threadId, type, `Lệnh đang dùng:\n${lines.join("\n")}`, { quote: message.data });
+        return true;
+      }
+      case "id": {
+        await reply(
+          threadId,
+          type,
+          `threadId: ${threadId}\nloại: ${type === ThreadType.Group ? "group" : "user"}\nsenderId: ${senderId}`,
+          { quote: message.data },
+        );
+        return true;
+      }
+      case "ping": {
+        await reply(threadId, type, "pong 🏓", { quote: message.data });
+        return true;
+      }
+      case "tik": {
+        if (!arg) {
+          await reply(threadId, type, `Dùng: ${prefix}tik <link tiktok>`, { quote: message.data });
+          return true;
+        }
+        await handleTikTok(threadId, type, arg, message);
+        return true;
+      }
+      case "style": {
+        if (!admin) {
+          await reply(threadId, type, "Chỉ admin dùng được lệnh này.", { quote: message.data });
+          return true;
+        }
+        const v = arg.toLowerCase();
+        if (!sizeList().includes(v)) {
+          await reply(threadId, type, `Chọn: ${sizeList().join(" | ")}`, { quote: message.data });
+          return true;
+        }
+        state.size = v;
+        saveState(state);
+        await reply(threadId, type, `Đã đổi cỡ chữ: ${v}`, { quote: message.data });
+        return true;
+      }
+      case "color": {
+        if (!admin) {
+          await reply(threadId, type, "Chỉ admin dùng được lệnh này.", { quote: message.data });
+          return true;
+        }
+        const v = arg.toLowerCase();
+        if (!colorList().includes(v) && v !== "none") {
+          await reply(threadId, type, `Chọn: ${colorList().join(" | ")} | none`, { quote: message.data });
+          return true;
+        }
+        state.color = v;
+        saveState(state);
+        await reply(threadId, type, `Đã đổi màu chữ: ${v}`, { quote: message.data });
+        return true;
+      }
+      case "emoji": {
+        if (!admin) {
+          await reply(threadId, type, "Chỉ admin dùng được lệnh này.", { quote: message.data });
+          return true;
+        }
+        const v = arg.toLowerCase();
+        state.emoji = v === "on" || v === "1" || v === "true";
+        saveState(state);
+        await reply(threadId, type, `Emoji: ${state.emoji ? "BẬT" : "TẮT"}`, { quote: message.data });
+        return true;
+      }
+      case "reload": {
+        if (!admin) {
+          await reply(threadId, type, "Chỉ admin dùng được lệnh này.", { quote: message.data });
+          return true;
+        }
+        const fresh = reloadConfig();
+        Object.keys(fresh).forEach((k) => (cfg[k] = fresh[k]));
+        await reply(threadId, type, "Đã nạp lại config.json ✅", { quote: message.data });
+        return true;
+      }
+      default:
+        return false;
+    }
+  }
+
+  api.listener.on("message", async (message) => {
+    try {
+      const data = message.data || {};
+      const threadId = String(message.threadId);
+      const type = message.type;
+const isSelf = message.isSelf;
+
+
+// Tu dong tha cam xuc tuy chinh
+try {
+  await api.addReaction(
+    {
+      rType: 102,
+      source: 6,
+      icon: "Duc"
+    },
+    {
+      data: {
+        msgId: data.msgId,
+        cliMsgId: data.cliMsgId
+      },
+      threadId,
+      type
+    }
+  );
+
+  log("Da tha cam xuc thanh cong: " + data.msgId);
+} catch (e) {
+  warn(`Loi tha cam xuc: ${errStr(e)}`);
+}
+
+      const text = typeof data.content === "string" ? data.content : "";
+      if (!text.trim()) return;
+
+      const senderId = String(data.uidFrom || "");
+      const senderName = data.dName || data.uidFrom || "";
+      const isGroup = type === ThreadType.Group;
+
+      // ---- lenh ----
+      if (cfg.commands.enabled && text.trim().startsWith(cfg.commands.prefix || "!")) {
+        const handled = await handleCommand(threadId, type, text.trim(), message, senderId);
+        if (handled) return;
+        // neu khong phai lenh da biet -> coi nhu tin nhan thuong
+      }
+
+      // ---- auto tai TikTok khi thay link ----
+      if (cfg.tiktok.autoDetect) {
+        const links = findTikTokLinks(text);
+        if (links.length) {
+          if (isGroup && !cfg.reply.group) return;
+          await handleTikTok(threadId, type, links[0], message);
+          return;
+        }
+      }
+
+      // ---- auto reply ----
+      if (!cfg.reply.enabled) return;
+      if (!isGroup && cfg.reply.direct === false) return;
+      if (isGroup && !cfg.reply.group) return;
+
+      if (isGroup && cfg.reply.groupMentionOnly) {
+        const mentions = Array.isArray(data.mentions) ? data.mentions : [];
+        const mentioned = mentions.some((m) => String(m.uid) === ownId);
+        if (!mentioned) return;
+      }
+
+      const cooldownMs = Math.max(0, Number(cfg.reply.cooldownSec || 0)) * 1000;
+      const last = lastReplyAt.get(threadId) || 0;
+      if (cooldownMs && Date.now() - last < cooldownMs) return;
+
+      const rule = matchRule(text, cfg.reply.rules || []);
+      let outText = "";
+      if (rule) outText = pickReply(rule);
+      else if (cfg.reply.fallback && cfg.reply.fallback.enabled) outText = cfg.reply.fallback.text || "";
+      if (!outText) return;
+
+      if (cfg.reply.typing) {
+        try {
+          await api.sendTypingEvent(threadId, type);
+          await new Promise((r) => setTimeout(r, Math.min(3000, Math.max(0, Number(cfg.reply.typingMs || 0)))));
+        } catch {
+          /* bo qua */
+        }
+      }
+
+      await reply(threadId, type, outText, { quote: message.data });
+      lastReplyAt.set(threadId, Date.now());
+      log(`Tra loi ${isGroup ? "nhom" : "riêng"} ${threadId} <- ${senderName}: "${text.slice(0, 40)}"`);
+      logLine(cfg, `reply thread=${threadId} from=${senderName} keyword="${text.slice(0, 60)}"`);
+    } catch (e) {
+      warn(`Loi xu ly tin nhan: ${errStr(e)}`);
+    }
+  });
+
+  api.listener.on("error", (e) => warn(`Listener error: ${errStr(e)}`));
+
+  api.listener.start();
+  log("Bot dang chay. Cho tin nhan... (Ctrl+C de dung)");
+
+  const shutdown = () => {
+    log("Dang dung bot...");
+    try {
+      api.listener.stop();
+    } catch {
+      /* ignore */
+    }
+    process.exit(0);
+  };
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+}
+
+main().catch((e) => {
+  warn(`Bot khong khoi dong duoc: ${errStr(e)}`);
+  if (String(e && e.stack).includes("loginQR")) {
+    log("Goi y: xoa data/session.json neu session cu bi loi, roi chay lai.");
+  }
+  process.exit(1);
+});

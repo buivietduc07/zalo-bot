@@ -1,0 +1,7 @@
+[
+  { "type": "user", "id": "1234567890", "name": "Khach A" },
+  { "type": "group", "id": "9876543210", "name": "Nhom khach hang" },
+  { "type": "friend", "name": "Nguyen Van B" },
+  { "type": "groupName", "name": "Nhom mua ban" },
+  { "phone": "0900000000" }
+]

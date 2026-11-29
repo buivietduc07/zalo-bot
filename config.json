@@ -1,0 +1,73 @@
+{
+  "account": {
+    "qrFile": "data/qr.png"
+  },
+  "reply": {
+    "enabled": true,
+    "skipSelf": false,
+    "direct": true,
+    "group": false,
+    "groupMentionOnly": false,
+    "cooldownSec": 2,
+    "typing": true,
+    "typingMs": 700,
+    "quote": false,
+    "adminIds": [],
+    "rules": [
+      {
+        "type": "contains",
+        "match": ["hi", "hello", "chao", "chào", "alo", "hey"],
+        "reply": [
+          "Chào bạn 👋 Mình là bot tự động, cần gì cứ nhắn nhé!",
+          "Hello 👋 Mình đang online, bạn cần gì cứ nói."
+        ]
+      },
+      {
+        "type": "contains",
+        "match": ["gia", "giá", "bao nhieu", "bao nhiêu"],
+        "reply": "Bạn xem bảng giá ở đây nhé, cần gì mình báo lại sau ít phút ⏳"
+      },
+      {
+        "type": "exact",
+        "match": ["menu", "help"],
+        "reply": "Gõ !help để xem các lệnh bot hỗ trợ nhé."
+      }
+    ],
+    "fallback": {
+      "enabled": false,
+      "text": "Mình đã nhận tin nhắn, sẽ phản hồi lại sớm nhất ⏳"
+    }
+  },
+  "style": {
+    "size": "small",
+    "color": "green",
+    "emoji": true,
+    "emojiCount": 1
+  },
+  "commands": {
+    "enabled": true,
+    "prefix": "!"
+  },
+  "tiktok": {
+    "autoDetect": true,
+    "maxDurationSec": 0,
+    "maxFileMb": 40,
+    "cookieFile": "",
+    "dir": "data/tiktok"
+  },
+  "mass": {
+    "delayMinMs": 4000,
+    "delayMaxMs": 9000,
+    "batchSize": 20,
+    "batchPauseMs": 60000,
+    "limitPerRun": 100,
+    "dryRun": true,
+    "targets": [],
+    "messages": [
+      "Chào {name} 👋 {Xin chào|Hello|Hi} bạn, mình có chút việc muốn trao đổi."
+    ]
+  },
+  "log": {
+    "dir": "data/logs"
+  }
+}
