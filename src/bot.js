@@ -37,8 +37,12 @@ function logLine(cfg, line) {
 }
 
 async function main() {
-  const cfg = loadConfig();
-  const state = loadState();
+const cfg = loadConfig();
+const state = loadState();
+
+if (typeof state.autoReply === "boolean") {
+  cfg.reply.enabled = state.autoReply;
+}
 
   const api = await createClient(cfg);
 
