@@ -97,3 +97,23 @@ export function cleanOldFiles(dir, keep = 50) {
     /* ignore */
   }
 }
+export async function downloadTikTokPhotos(url) {
+  const dir = path.resolve(
+    "data/tiktok/photos",
+    String(Date.now())
+  );
+
+  fs.mkdirSync(dir, { recursive: true });
+
+  await execFileP("gallery-dl", [
+    "-D",
+    dir,
+    url
+  ], {
+    timeout: 120000
+  });
+
+  return fs.readdirSync(dir)
+    .filter(f => /\.(jpg|jpeg|png|webp)$/i.test(f))
+    .map(f => path.join(dir, f));
+}
