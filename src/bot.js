@@ -116,6 +116,7 @@ if (typeof state.autoReply === "boolean") {
           `${prefix}style small|big|normal`,
           `${prefix}color ${colorList().join("|")}`,
           `${prefix}emoji on|off`,
+          `${prefix}spam <số lần> <nội dung>`,
           `${prefix}auto on|off - Bật/tắt reply`,
           admin ? `${prefix}reload  - nạp lại config.json` : "",
         ].filter(Boolean);
