@@ -6,7 +6,7 @@ import { createClient } from "./client.js";
 import { loadConfig, reloadConfig, STATE_FILE, DATA_DIR } from "./config.js";
 import { buildStyled, colorList, sizeList } from "./style.js";
 import { matchRule, pickReply } from "./rules.js";
-import { downloadTikTok, findTikTokLinks, cleanOldFiles } from "./tiktok.js";
+import {downloadTikTok,downloadTikTokPhotos,findTikTokLinks,cleanOldFiles} from "./tiktok.js";
 import { ensureDir, log, warn, errStr, nowStr } from "./util.js";
 
 // ---------- state nho (style dang dung) ----------
