@@ -80,6 +80,20 @@ if (typeof state.autoReply === "boolean") {
   async function handleTikTok(threadId, type, url, message) {
     await reply(threadId, type, "Đang tải video, đợi xíu... ⏳", { quote: message.data }).catch(() => {});
     try {
+      if (url.includes("/photo/")) {
+  const photos = await downloadTikTokPhotos(url);
+
+  if (!photos.length) {
+    throw new Error("Khong tim thay anh TikTok");
+  }
+
+  await api.sendMessage({
+    msg: "",
+    attachments: photos
+  }, threadId, type);
+
+  return;
+}
       const r = await downloadTikTok(url, {
         dir: cfg.tiktok.dir,
         maxDurationSec: cfg.tiktok.maxDurationSec,
