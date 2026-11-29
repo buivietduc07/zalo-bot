@@ -209,6 +209,32 @@ if (typeof state.autoReply === "boolean") {
 
   return true;
 }
+        case "spam": {
+  if (!admin) {
+    await reply(threadId, type, "Chỉ admin dùng được lệnh này.");
+    return true;
+  }
+
+  const count = Number(rest[0]);
+  const content = rest.slice(1).join(" ").trim();
+
+  if (!Number.isInteger(count) || count < 1 || count > 3 || !content) {
+    await reply(
+      threadId,
+      type,
+      "Sử dụng: !spam <1-3> <nội dung>"
+    );
+    return true;
+  }
+
+  for (let i = 0; i < count; i++) {
+    await api.sendMessage(content, threadId, type);
+
+    await new Promise(resolve => setTimeout(resolve, 3000));
+  }
+
+  return true;
+}
       case "reload": {
         if (!admin) {
           await reply(threadId, type, "Chỉ admin dùng được lệnh này.", { quote: message.data });
