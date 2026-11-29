@@ -333,8 +333,23 @@ try {
   warn(`Loi tha cam xuc: ${errStr(e)}`);
 }
 
-      const text = typeof data.content === "string" ? data.content : "";
-      if (!text.trim()) return;
+let text = "";
+
+if (typeof data.content === "string") {
+  text = data.content;
+} else if (data.content && typeof data.content === "object") {
+  text = [
+    data.content.title,
+    data.content.description,
+    data.content.href
+  ].filter(v => typeof v === "string").join(" ");
+}
+
+text = text.replace(/!tik\s*(https?:\/\/)/gi, "!tik $1");
+
+if (!text.trim()) return;
+
+log("[MESSAGE] " + text);
 
       const senderId = String(data.uidFrom || "");
       const senderName = data.dName || data.uidFrom || "";
