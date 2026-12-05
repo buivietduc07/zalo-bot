@@ -144,6 +144,7 @@ if (typeof state.autoReply === "boolean") {
       case "menu": {
         const lines = [
           `${prefix}id  - lấy ID hội thoại này`,
+          `${prefix}camxuc  - thả cảm xúc Đức vào tin nhắn dùng lệnh`,
           `${prefix}tik <link>  - tải video TikTok`,
           `${prefix}style small|big|normal`,
           `${prefix}color ${colorList().join("|")}`,
@@ -167,6 +168,29 @@ if (typeof state.autoReply === "boolean") {
       }
       case "ping": {
         await reply(threadId, type, "pong 🏓", { quote: message.data });
+        return true;
+      }
+      case "camxuc":
+      case "reaction":
+      case "tym": {
+        try {
+          await api.addReaction(
+            { rType: 102, source: 6, icon: "Duc" },
+            {
+              data: {
+                msgId: message.data?.msgId,
+                cliMsgId: message.data?.cliMsgId
+              },
+              threadId,
+              type
+            }
+          );
+          await reply(threadId, type, "Đã thả cảm xúc Đức.", { quote: message.data });
+          log("Da tha cam xuc theo lenh: " + message.data?.msgId);
+        } catch (e) {
+          warn(`Loi tha cam xuc theo lenh: ${errStr(e)}`);
+          await reply(threadId, type, `Không thả được cảm xúc: ${errStr(e)}`, { quote: message.data }).catch(() => {});
+        }
         return true;
       }
       case "tik": {
