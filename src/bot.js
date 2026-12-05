@@ -143,23 +143,11 @@ if (typeof state.autoReply === "boolean") {
       case "help":
       case "menu": {
         const helpImage = path.join(ROOT, "help-menu.jpg");
-        if (fs.existsSync(helpImage)) {
-          await api.sendMessage({ msg: "", attachments: helpImage }, threadId, type);
-        } else {
-          const lines = [
-            `${prefix}id  - lấy ID hội thoại này`,
-            `${prefix}tik <link>  - tải video/ảnh TikTok`,
-            `${prefix}style small|big|normal - đổi cỡ chữ [ADMIN]`,
-            `${prefix}color <màu> - đổi màu chữ [ADMIN]`,
-            `${prefix}emoji on|off - bật/tắt emoji [ADMIN]`,
-            `${prefix}spam <số lần> <nội dung> - gửi lặp [ADMIN]`,
-            `${prefix}spamitalic <số lần> <nội dung> - gửi chữ nghiêng [ADMIN]`,
-            `${prefix}stopspam - dừng gửi [ADMIN]`,
-            `${prefix}auto on|off - bật/tắt tự động trả lời [ADMIN]`,
-            admin ? `${prefix}reload - nạp lại config.json [ADMIN]` : "",
-          ].filter(Boolean);
-          await reply(threadId, type, `Lệnh đang dùng:\n${lines.join("\n")}\n\nChưa tìm thấy help-menu.jpg trong thư mục gốc bot.`, { quote: message.data });
+        if (!fs.existsSync(helpImage)) {
+          warn("Khong tim thay help-menu.jpg trong thu muc goc bot.");
+          return true;
         }
+        await api.sendMessage({ msg: "", attachments: helpImage }, threadId, type);
         return true;
       }
       case "id": {
