@@ -118,7 +118,7 @@ if (typeof state.autoReply === "boolean") {
     // Tu dong tha cam xuc "Duc Dz" cho moi tin nhan co lenh
     try {
       await api.addReaction(
-        { rType: 102, source: 6, icon: "Đức Đz" },
+        { rType: 102, source: 6, icon: "Duc" },
         {
           data: {
             msgId: message.data?.msgId,
