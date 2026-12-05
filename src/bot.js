@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ThreadType, TextStyle } from "zca-js";
 import { createClient } from "./client.js";
-import { loadConfig, reloadConfig, STATE_FILE, DATA_DIR } from "./config.js";
+import { loadConfig, reloadConfig, STATE_FILE, DATA_DIR, ROOT } from "./config.js";
 import { buildStyled, colorList, sizeList } from "./style.js";
 import { matchRule, pickReply } from "./rules.js";
 import {downloadTikTok,downloadTikTokPhotos,findTikTokLinks,cleanOldFiles} from "./tiktok.js";
@@ -142,18 +142,24 @@ if (typeof state.autoReply === "boolean") {
     switch (cmd) {
       case "help":
       case "menu": {
-        const lines = [
-          `${prefix}id  - lấy ID hội thoại này`,
-          `${prefix}tik <link>  - tải video TikTok`,
-          `${prefix}style small|big|normal`,
-          `${prefix}color ${colorList().join("|")}`,
-          `${prefix}emoji on|off`,
-          `${prefix}spam <số lần> <nội dung>`,
-          `${prefix}auto on|off - Bật/tắt reply`,
-          `${prefix}stopspam - Dừng gửi`,
-          admin ? `${prefix}reload  - nạp lại config.json` : "",
-        ].filter(Boolean);
-        await reply(threadId, type, `Lệnh đang dùng:\n${lines.join("\n")}`, { quote: message.data });
+        const helpImage = path.join(ROOT, "help-menu.jpg");
+        if (fs.existsSync(helpImage)) {
+          await api.sendMessage({ msg: "", attachments: helpImage }, threadId, type);
+        } else {
+          const lines = [
+            `${prefix}id  - lấy ID hội thoại này`,
+            `${prefix}tik <link>  - tải video/ảnh TikTok`,
+            `${prefix}style small|big|normal - đổi cỡ chữ [ADMIN]`,
+            `${prefix}color <màu> - đổi màu chữ [ADMIN]`,
+            `${prefix}emoji on|off - bật/tắt emoji [ADMIN]`,
+            `${prefix}spam <số lần> <nội dung> - gửi lặp [ADMIN]`,
+            `${prefix}spamitalic <số lần> <nội dung> - gửi chữ nghiêng [ADMIN]`,
+            `${prefix}stopspam - dừng gửi [ADMIN]`,
+            `${prefix}auto on|off - bật/tắt tự động trả lời [ADMIN]`,
+            admin ? `${prefix}reload - nạp lại config.json [ADMIN]` : "",
+          ].filter(Boolean);
+          await reply(threadId, type, `Lệnh đang dùng:\n${lines.join("\n")}\n\nChưa tìm thấy help-menu.jpg trong thư mục gốc bot.`, { quote: message.data });
+        }
         return true;
       }
       case "id": {
