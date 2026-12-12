@@ -390,6 +390,10 @@ log("[MESSAGE] " + text);
         // neu khong phai lenh da biet -> coi nhu tin nhan thuong
       }
 
+      // Bot tat: bo qua tin nhan thuong, TikTok va tu dong tra loi.
+      // Lenh !bot on da duoc xu ly o phia tren.
+      if (state.botEnabled === false) return;
+
       // ---- auto tai TikTok khi thay link ----
       if (cfg.tiktok.autoDetect) {
         const links = findTikTokLinks(text);
