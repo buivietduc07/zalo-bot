@@ -1,8 +1,0 @@
-node_modules/
-.env
-.env.*
-!.env.example
-data/session.json
-data/qr.png
-data/logs/
-data/tiktok/

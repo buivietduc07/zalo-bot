@@ -1,0 +1,121 @@
+{
+  "imei": "4482f211-bd7f-4baa-9c55-7acefeec9cbf-a69b52f9d7f760edf3fd052bcda2542f",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0",
+  "cookie": [
+    {
+      "key": "zpdid",
+      "value": "41Fyd53ngZiS7PAKNl70CnuSdvnI-yun",
+      "maxAge": 157680000,
+      "domain": "id.zalo.me",
+      "path": "/",
+      "secure": true,
+      "httpOnly": true,
+      "hostOnly": false,
+      "creation": "2026-11-29T13:26:57.630Z",
+      "lastAccessed": "2026-11-29T13:27:16.733Z",
+      "sameSite": "lax"
+    },
+    {
+      "key": "zlogin_session",
+      "value": "kW4JGLyjCnIxFnDDLXTbH-Tj249U5MHAxs4SM0PSQbAa80bJ2bzlLgGW2rCAMcb1VG",
+      "maxAge": 3600,
+      "domain": "id.zalo.me",
+      "path": "/",
+      "secure": true,
+      "httpOnly": true,
+      "hostOnly": false,
+      "creation": "2026-11-29T13:26:57.630Z",
+      "lastAccessed": "2026-11-29T13:27:16.733Z",
+      "sameSite": "lax"
+    },
+    {
+      "key": "_zlang",
+      "value": "vn",
+      "expires": "2026-11-30T13:27:18.000Z",
+      "maxAge": 86400,
+      "domain": "zalo.me",
+      "path": "/",
+      "secure": true,
+      "hostOnly": false,
+      "creation": "2026-11-29T13:26:57.631Z",
+      "lastAccessed": "2026-11-29T13:27:17.142Z"
+    },
+    {
+      "key": "zpsid",
+      "value": "KmBF.439751873.48.1BcsoKaV55M82o9FHHyKLJniPc5w9YDWU2SZPkB-sHcHO44iI2ayMI8V55K",
+      "maxAge": 31536000,
+      "domain": "zalo.me",
+      "path": "/",
+      "secure": true,
+      "httpOnly": true,
+      "hostOnly": false,
+      "creation": "2026-11-29T13:27:16.732Z",
+      "lastAccessed": "2026-11-29T13:27:17.101Z",
+      "sameSite": "none"
+    },
+    {
+      "key": "__zi",
+      "value": "3000.QOBlzDCV2uGerkFzm0LLs6FNuVp00nZHOzsezC825TjkrgRo.1",
+      "maxAge": 63072000,
+      "domain": "zalo.me",
+      "path": "/",
+      "secure": true,
+      "hostOnly": false,
+      "creation": "2026-11-29T13:27:16.732Z",
+      "lastAccessed": "2026-11-29T13:27:17.101Z",
+      "sameSite": "none"
+    },
+    {
+      "key": "zlogtype",
+      "value": "EXPIRED",
+      "expires": "1970-01-01T00:00:00.000Z",
+      "maxAge": 0,
+      "domain": "id.zalo.me",
+      "path": "/",
+      "secure": true,
+      "httpOnly": true,
+      "hostOnly": false,
+      "creation": "2026-11-29T13:27:16.732Z",
+      "lastAccessed": "2026-11-29T13:27:16.774Z"
+    },
+    {
+      "key": "zpsid",
+      "value": "eMKnVcAlVqAZUYmFIgrGAiOZNN1Jh58hnYL2V5onJLsTU1nrNfGN8x4M6oygwcq4yHiVBJt8SIsg1NONJEWTHhq8SqvTdpvbd6rFCWg-E6F9VKj9Kv507qi",
+      "maxAge": 31536000,
+      "domain": "zaloapp.com",
+      "path": "/",
+      "secure": true,
+      "httpOnly": true,
+      "hostOnly": false,
+      "creation": "2026-11-29T13:27:16.881Z",
+      "lastAccessed": "2026-11-29T13:27:16.881Z",
+      "sameSite": "none"
+    },
+    {
+      "key": "__zi",
+      "value": "3000.QOBlzDCV2uGerkFzm0LLs6FNuVp00nZHOzsezC825TjkqQ7s.1",
+      "maxAge": 63072000,
+      "domain": "zaloapp.com",
+      "path": "/",
+      "secure": true,
+      "hostOnly": false,
+      "creation": "2026-11-29T13:27:16.881Z",
+      "lastAccessed": "2026-11-29T13:27:16.881Z",
+      "sameSite": "none"
+    },
+    {
+      "key": "zpw_sek",
+      "value": "O67E.439751873.a0.VSV3SUfjHYrf6CD0YGprMjCka36ADjSJy4UK0kL3lnVXIAmvpdkSOzzklHxFCSXurQSKb-JKYW_H3SDof6VrMW",
+      "maxAge": 7776000,
+      "domain": "chat.zalo.me",
+      "path": "/",
+      "secure": true,
+      "httpOnly": true,
+      "hostOnly": false,
+      "creation": "2026-11-29T13:27:16.987Z",
+      "lastAccessed": "2026-11-29T13:27:17.101Z",
+      "sameSite": "lax"
+    }
+  ],
+  "savedAt": "2026-11-29T13:27:17.146Z"
+}
