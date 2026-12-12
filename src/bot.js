@@ -115,6 +115,46 @@ if (typeof state.autoReply === "boolean") {
     const prefix = cfg.commands.prefix || "!";
     if (!text.startsWith(prefix)) return false;
 
+    const body = text.slice(prefix.length).trim();
+    const [cmdRaw, ...rest] = body.split(/\\s+/);
+    const cmd = (cmdRaw || "").toLowerCase();
+    const arg = rest.join(" ").trim();
+    const admin = isAdmin(cfg, ownId, senderId);
+
+    // Lenh quan tri nay van hoat dong khi bot dang tat.
+    if (cmd === "bot") {
+      if (!admin) {
+        if (state.botEnabled === false) return true;
+        await reply(threadId, type, "Chỉ admin mới được bật/tắt bot.", { quote: message.data });
+        return true;
+      }
+
+      const mode = arg.toLowerCase();
+      if (!["on", "off", "status", "bat", "tat"].includes(mode)) {
+        await reply(threadId, type, "Sử dụng: !bot on | !bot off | !bot status", { quote: message.data });
+        return true;
+      }
+
+      if (mode === "on" || mode === "bat") {
+        state.botEnabled = true;
+        saveState(state);
+      } else if (mode === "off" || mode === "tat") {
+        state.botEnabled = false;
+        saveState(state);
+      }
+
+      await reply(
+        threadId,
+        type,
+        `Bot hiện đang: ${state.botEnabled === false ? "TẮT" : "BẬT"}`,
+        { quote: message.data }
+      );
+      return true;
+    }
+
+    // Khi bot tat, bo qua moi lenh va tin nhan khac.
+    if (state.botEnabled === false) return true;
+
     // Tu dong tha cam xuc "Duc Dz" cho moi tin nhan co lenh
     try {
       await api.addReaction(
@@ -133,20 +173,19 @@ if (typeof state.autoReply === "boolean") {
       warn(`Loi tha cam xuc Duc Dz: ${errStr(e)}`);
     }
 
-    const body = text.slice(prefix.length).trim();
-    const [cmdRaw, ...rest] = body.split(/\s+/);
-    const cmd = (cmdRaw || "").toLowerCase();
-    const arg = rest.join(" ").trim();
-    const admin = isAdmin(cfg, ownId, senderId);
-
     switch (cmd) {
       case "help":
       case "menu": {
-        const helpImage = path.join(ROOT, "help-menu.jpg");
-        if (!fs.existsSync(helpImage)) {
-          warn("Khong tim thay help-menu.jpg trong thu muc goc bot.");
+        const helpImage = [
+          path.join(ROOT, "help-menu-small.jpg"),
+          path.join(ROOT, "help-menu.jpg"),
+        ].find((file) => fs.existsSync(file));
+
+        if (!helpImage) {
+          warn("Khong tim thay help-menu-small.jpg hoac help-menu.jpg trong thu muc goc bot.");
           return true;
         }
+
         await api.sendMessage({ msg: "", attachments: helpImage }, threadId, type);
         return true;
       }
@@ -403,7 +442,11 @@ log("[MESSAGE] " + text);
   api.listener.on("error", (e) => warn(`Listener error: ${errStr(e)}`));
 
   api.listener.start();
-  log("Bot dang chay. Cho tin nhan... (Ctrl+C de dung)");
+  log(
+    state.botEnabled === false
+      ? "Bot dang o che do TAT. Chi nhan lenh quan tri !bot on de bat lai."
+      : "Bot dang chay. Cho tin nhan... (Ctrl+C de dung)"
+  );
 
   const shutdown = () => {
     log("Dang dung bot...");
